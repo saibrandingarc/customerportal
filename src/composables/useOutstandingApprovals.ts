@@ -3,7 +3,7 @@ import axios from 'axios';
 import { API_BASE_URL } from '@/api/config';
 import { useAuthStore } from '@/stores/userStore';
 
-const OVERDUE_DAYS = 7;
+const OVERDUE_DAYS = 30;
 const ORANGE_AFTER_DAYS = 30;
 const RED_AFTER_DAYS = 45;
 const SHOW_KEY = 'show-approval-popup';

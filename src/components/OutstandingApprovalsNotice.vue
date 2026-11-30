@@ -39,7 +39,7 @@ const popupOpen = ref(false);
 const waitingDays = computed(() => {
   if (approvalLevel.value === 'red') return 45;
   if (approvalLevel.value === 'orange') return 30;
-  return 7;
+  return 30;
 });
 
 const levelClass = computed(() => `approval-alert--${approvalLevel.value}`);

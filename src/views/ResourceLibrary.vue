@@ -29,7 +29,7 @@
             </template>
             <div v-else-if="isGallery" class="resource-gallery">
               <a
-                v-for="entry in library.items"
+                v-for="entry in displayItems"
                 :key="entry.slug"
                 class="resource-tile"
                 :href="entry.url"
@@ -43,7 +43,7 @@
             <template v-else>
               <p class="resource-intro">{{ library.intro }}</p>
               <div class="resource-list">
-                <template v-for="entry in library.items" :key="entry.slug">
+                <template v-for="entry in displayItems" :key="entry.slug">
                   <a
                     v-if="entry.url"
                     class="resource-card resource-card--external"
@@ -82,6 +82,11 @@ import { libraryFor } from '@/views/resourceContent';
 
 const route = useRoute();
 const library = computed(() => libraryFor(String(route.meta.library ?? '')));
+const displayItems = computed(() => {
+  const items = library.value?.items ?? [];
+  if (library.value?.key !== 'articles') return items;
+  return [...items].sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }));
+});
 const listPath = computed(() => (library.value?.key === 'articles' ? '/resources/articles' : '/resources/scribes'));
 const item = computed(() => {
   const slug = typeof route.params.slug === 'string' ? route.params.slug : '';

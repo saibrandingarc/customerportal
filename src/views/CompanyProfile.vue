@@ -79,17 +79,7 @@
             <ul class="preference-list">
               <template v-for="item in preferences" :key="item.id">
                 <li>
-                  <label :for="item.id">{{ item.label }}</label>
-                  <div class="form-check form-switch">
-                    <input
-                      :id="item.id"
-                      v-model="item.enabled"
-                      class="form-check-input"
-                      type="checkbox"
-                      role="switch"
-                      @change="savePreferences"
-                    />
-                  </div>
+                  <span class="preference-label">{{ item.label }}</span>
                 </li>
                 <li v-if="item.id === 'invoice-billing'" class="contacts-row">
                   <div class="contacts-block">
@@ -144,7 +134,6 @@
                 </li>
               </template>
             </ul>
-            <p v-if="saved" class="preference-saved" role="status">Preferences saved.</p>
           </div>
         </div>
       </div>
@@ -164,7 +153,6 @@ import { useWebsiteStatus } from '@/composables/useWebsiteStatus';
 interface Preference {
   id: string;
   label: string;
-  enabled: boolean;
 }
 
 interface CompanyContact {
@@ -175,10 +163,10 @@ interface CompanyContact {
   phone: string;
 }
 
-const DEFAULTS: Preference[] = [
-  { id: 'project-client-approval', label: 'Project Client Approval Notifications', enabled: true },
-  { id: 'invoice-billing', label: 'Invoice/Billing Notifications', enabled: true },
-  { id: 'website-reports', label: 'Website Reports and Analytics', enabled: true },
+const preferences: Preference[] = [
+  { id: 'project-client-approval', label: 'Project Client Approval Notifications' },
+  { id: 'invoice-billing', label: 'Invoice/Billing Notifications' },
+  { id: 'website-reports', label: 'Website Reports and Analytics' },
 ];
 
 const router = useRouter();
@@ -206,8 +194,6 @@ const contactsError = ref('');
 const contacts = ref<CompanyContact[]>([]);
 const outstandingBalance = ref(0);
 const pastDue = ref(0);
-const preferences = ref<Preference[]>(DEFAULTS.map((item) => ({ ...item })));
-const saved = ref(false);
 
 const displayCompanyName = computed(() => {
   if (companyName.value && companyName.value !== '-') return companyName.value;
@@ -225,32 +211,6 @@ const money = (amount: number) =>
 
 const formattedOutstandingBalance = computed(() => money(outstandingBalance.value));
 const formattedPastDue = computed(() => money(pastDue.value));
-
-const storageKey = () => {
-  const user = authStore.authResponse;
-  const owner = user?.email || user?.username || user?.userId || 'guest';
-  return `communication-preferences:${owner}`;
-};
-
-const loadPreferences = () => {
-  try {
-    const raw = localStorage.getItem(storageKey());
-    if (!raw) return;
-    const stored = JSON.parse(raw) as Record<string, boolean>;
-    preferences.value = DEFAULTS.map((item) => ({
-      ...item,
-      enabled: typeof stored[item.id] === 'boolean' ? stored[item.id] : item.enabled,
-    }));
-  } catch {
-    preferences.value = DEFAULTS.map((item) => ({ ...item }));
-  }
-};
-
-const savePreferences = () => {
-  const stored = Object.fromEntries(preferences.value.map((item) => [item.id, item.enabled]));
-  localStorage.setItem(storageKey(), JSON.stringify(stored));
-  saved.value = true;
-};
 
 const displayValue = (value: unknown) => {
   if (value === null || value === undefined || value === '') return '-';
@@ -370,7 +330,6 @@ const goToInvoices = () => {
 };
 
 onMounted(() => {
-  loadPreferences();
   loadCompanyInfo();
   loadWebsiteStatus();
   fetchContacts();
@@ -479,10 +438,6 @@ onMounted(() => {
 }
 
 .preference-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
   padding: 14px 0;
   border-top: 1px solid #e9ebec;
 }
@@ -492,21 +447,9 @@ onMounted(() => {
   padding-top: 0;
 }
 
-.preference-list label {
-  margin: 0;
+.preference-label {
   color: #212529;
   font-weight: 600;
-  cursor: pointer;
-}
-
-.preference-list .form-switch {
-  margin: 0;
-  padding-left: 2.5em;
-  min-height: 0;
-}
-
-.preference-list .form-check-input {
-  cursor: pointer;
 }
 
 .billing-details {
@@ -526,12 +469,6 @@ onMounted(() => {
 .billing-details dd {
   margin: 0;
 }
-.preference-saved {
-  margin: 12px 0 0;
-  color: #1b8a3e;
-  font-weight: 600;
-}
-
 @media (max-width: 767.98px) {
   .account-overview {
     flex-direction: column;

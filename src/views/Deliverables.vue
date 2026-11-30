@@ -12,6 +12,7 @@
           <div class="card-body">
             <div class="d-flex align-items-center mb-3">
               <h5 class="me-3 mb-0">Deliverables</h5>
+              <!--
               <div class="flex-grow-1 border-start mx-3" style="height: 24px;"></div>
               <router-link
                 :to="{ name: 'DeliverableMenu' }"
@@ -21,6 +22,7 @@
               >
                 Menu
               </router-link>
+              -->
             </div>
 
             <CreditStatus class="mb-3" :year="selectedYear" color-by-balance />

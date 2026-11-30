@@ -99,9 +99,9 @@ const categories: FaqCategory[] = [
           'We offer three primary marketing plans designed to accommodate different marketing needs and budgets:',
         ],
         plans: [
-          { name: 'Tier 1', credits: '360 credits/year', cost: '$3,000' },
-          { name: 'Tier 2', credits: '720 credits/year', cost: '$5,500' },
-          { name: 'Tier 3', credits: '1,440 credits/year', cost: '$10,000' },
+          { name: 'Tier 1', credits: '360 credits/year', cost: '$3,000/month' },
+          { name: 'Tier 2', credits: '720 credits/year', cost: '$5,500/month' },
+          { name: 'Tier 3', credits: '1,440 credits/year', cost: '$10,000/month' },
         ],
         after: [
           'Each tier also includes different levels of strategic support and project revisions. Contact our team to learn more about which plan best fits your goals.',
