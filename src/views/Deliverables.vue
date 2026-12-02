@@ -12,17 +12,15 @@
           <div class="card-body">
             <div class="d-flex align-items-center mb-3">
               <h5 class="me-3 mb-0">Deliverables</h5>
-              <!--
               <div class="flex-grow-1 border-start mx-3" style="height: 24px;"></div>
-              <router-link
-                :to="{ name: 'DeliverableMenu' }"
+              <a
+                href="https://docs.google.com/spreadsheets/d/1IhIJHD2Q7tIzjd8z0aWrPVoxa4pfLY_z2CXDYC9kYr8/edit?gid=0#gid=0"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="deliverables-menu-link"
               >
                 Menu
-              </router-link>
-              -->
+              </a>
             </div>
 
             <CreditStatus class="mb-3" :year="selectedYear" color-by-balance />
