@@ -10,12 +10,28 @@ const SHOW_KEY = 'show-approval-popup';
 
 export type ApprovalAlertLevel = 'none' | 'attention' | 'orange' | 'red';
 
+const CLIENT_APPROVAL_FINAL_ACTION = 'Main Status Update Client Approval Final';
+
+interface TimelineFieldUpdateAction {
+  name?: string | null;
+}
+
+interface TimelineEntry {
+  audited_time?: string | null;
+  automation_details?: {
+    workflow?: {
+      field_update_action?: TimelineFieldUpdateAction[] | null;
+    } | null;
+  } | null;
+}
+
 interface DeliverableRecord {
   id?: string | number;
   Main_Status?: string | null;
   Status?: string | null;
   Client_Approved?: boolean | string | null;
   Modified_Time?: string | null;
+  __timeline?: TimelineEntry[] | null;
 }
 
 const overdueCount = ref(0);
@@ -58,8 +74,9 @@ function summarizeApprovals(records: DeliverableRecord[]): { count: number; leve
   const ages: number[] = [];
 
   records.forEach((record) => {
-    if (!isClientApproval(record) || !record.Modified_Time) return;
-    const age = daysSinceModified(record.Modified_Time);
+    const auditedTime = clientApprovalFinalAuditedTime(record);
+    if (!isClientApproval(record) || !auditedTime) return;
+    const age = daysSinceModified(auditedTime);
     if (age === null) return;
     const next = levelForAge(age);
     if (next === 'none') return;
@@ -69,6 +86,20 @@ function summarizeApprovals(records: DeliverableRecord[]): { count: number; leve
 
   const count = ages.filter((age) => levelForAge(age) === level).length;
   return { count, level };
+}
+
+function clientApprovalFinalAuditedTime(record: DeliverableRecord): string | null {
+  const timeline = record.__timeline;
+  if (!Array.isArray(timeline)) return null;
+
+  for (const entry of timeline) {
+    const actions = entry?.automation_details?.workflow?.field_update_action;
+    if (!Array.isArray(actions)) continue;
+    const matched = actions.some((action) => action?.name === CLIENT_APPROVAL_FINAL_ACTION);
+    if (matched && entry.audited_time) return entry.audited_time;
+  }
+
+  return null;
 }
 
 function daysSinceModified(value: string): number | null {
@@ -109,13 +140,15 @@ async function fetchOutstandingApprovals() {
       ...(allResult.status === 'fulfilled' ? readDeliverableRows(allResult.value?.data) : []),
       ...(pendingResult.status === 'fulfilled' ? readDeliverableRows(pendingResult.value?.data) : []),
     ];
-    const seen = new Set<string>();
-    const unique = records.filter((record, index) => {
+    const byId = new Map<string, DeliverableRecord>();
+    records.forEach((record, index) => {
       const key = record.id != null ? String(record.id) : `row-${index}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
+      const current = byId.get(key);
+      if (!current || (!clientApprovalFinalAuditedTime(current) && clientApprovalFinalAuditedTime(record))) {
+        byId.set(key, record);
+      }
     });
+    const unique = [...byId.values()];
     const summary = summarizeApprovals(unique);
     overdueCount.value = summary.count;
     approvalLevel.value = summary.level;
