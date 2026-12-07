@@ -75,7 +75,6 @@
             <h5 class="mb-0">Manage Communication Preferences</h5>
           </div>
           <div class="card-body">
-            <p class="section-intro">Choose which emails you want to receive.</p>
             <ul class="preference-list">
               <template v-for="item in preferences" :key="item.id">
                 <li>
